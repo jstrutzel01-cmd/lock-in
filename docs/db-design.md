@@ -16,7 +16,6 @@ users/{uid}/credits/{id}         Cred      (screen time earned / spent)
 
 foods/{id}                       Food      (bundled reference data, read only)
 exercises/{id}                   Ex        (read only)
-presets/{id}                     Rtn       (preset routines, pre = true)
 ```
 
 Everything a user owns sits under `users/{uid}`, so the security rule is just "you can only read and write your own uid". The three top level collections are shared reference data and are read only for clients.
@@ -80,7 +79,9 @@ Daily totals = sum of meals where `day == today`. Needs an index on `day`.
 | pre | bool | true for presets |
 | ex | list of ExSt | exercises in order |
 
-ExSt = `{ eid, nm, sets, reps, wt }` (wt in kg). Stored as an embedded list instead of a subcollection because a routine is always loaded as a whole and stays small.
+ExSt = `{ eid, nm, sets, reps, wt }` (wt in lb, eid is the wger exercise id). Stored as an embedded list instead of a subcollection because a routine is always loaded as a whole and stays small.
+
+Preset routines are not stored. They are built on the phone from the free wger exercise API (https://wger.de/api/v2/): the app loads the muscle groups from `exercisecategory/`, then the exercises in a group from `exerciseinfo/?category={id}`, and picks 6 of them with default sets and reps (3 x 10, abs and calves 3 x 15, cardio 1 x 20). Saving a preset copies it into the user's own routines.
 
 ## workouts (history)
 
@@ -91,7 +92,7 @@ ExSt = `{ eid, nm, sets, reps, wt }` (wt in kg). Stored as an embedded list inst
 | day | string | "yyyy-MM-dd" |
 | min | int | duration in minutes |
 | ex | list of ExSt | what was actually done |
-| earn | int | screen time minutes credited |
+| earn | int | screen time minutes credited (2 per completed set, max 60) |
 | ts | long | finished at |
 
 ## lock/cfg
@@ -114,7 +115,7 @@ ExSt = `{ eid, nm, sets, reps, wt }` (wt in kg). Stored as an embedded list inst
 | ref | string | workout id or day, so the same thing is never credited twice |
 | ts | long | when |
 
-`bank` in lock/cfg is the running total. The credits list is the history behind it, so it can be rebuilt if it ever gets out of sync.
+`bank` in lock/cfg is the running total. Finishing a workout adds its `earn` minutes to `bank` and writes a credit with src "wkt" in the same batch. The credits list is the history behind it, so it can be rebuilt if it ever gets out of sync.
 
 ## Local cache (SQLite on device)
 
