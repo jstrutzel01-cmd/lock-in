@@ -1,56 +1,67 @@
 package com.example.lock_in.food
 
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.*
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
-import com.example.lock_in.data.Prf
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.LaunchedEffect
-import com.google.firebase.firestore.DocumentId
-import androidx.compose.material3.SwipeToDismissBox
-import androidx.compose.material3.SwipeToDismissBoxValue
-import androidx.compose.material3.rememberSwipeToDismissBoxState
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.Alignment
 import androidx.compose.foundation.background
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material3.Icon
-import androidx.compose.ui.draw.clip
-import androidx.compose.material3.CardDefaults
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-import java.util.Calendar
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import kotlinx.coroutines.launch
-import android.widget.Toast
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberSwipeToDismissBoxState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.lock_in.data.Prf
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.DocumentId
+import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.SetOptions
 import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
 import java.util.UUID
 
 data class Meal (
@@ -106,6 +117,17 @@ fun Nut(nutViewModel: NutViewModel = viewModel()) {
                     val totalProtein = todaysMeals.sumOf { it.protein }
                     val totalCarbs = todaysMeals.sumOf { it.carbs }
                     val totalFat = todaysMeals.sumOf { it.fat }
+
+                    LaunchedEffect(totalCalories, totalProtein) {
+                        if (totalCalories > 0 || totalProtein > 0) {
+                            awardNutCredits(
+                                todayCalories = totalCalories,
+                                todayProtein = totalProtein,
+                                targetCalories = u.kcal,
+                                targetProtein = u.pro
+                            )
+                        }
+                    }
 
                     Bar(nm = "Calories", cur = totalCalories, max = u.kcal, un = "kcal")
                     Bar(nm = "Protein", cur = totalProtein, max = u.pro, un = "g")
@@ -571,5 +593,56 @@ fun MealCardItem(meal: Meal) {
             Text(meal.name, style = MaterialTheme.typography.bodyLarge)
             Text("${meal.calories} kcal", style = MaterialTheme.typography.bodyMedium)
         }
+    }
+}
+
+// Rewards Screen Unlocking Tokens
+fun awardNutCredits(
+    todayCalories: Int,
+    todayProtein: Int,
+    targetCalories: Int,
+    targetProtein: Int
+) {
+    val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
+    val db = FirebaseFirestore.getInstance()
+    val todayKey = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
+    val userRef = db.collection("users").document(uid)
+    val credits = userRef.collection("credits")
+    val lockCfgRef = userRef.collection("lock").document("cfg")
+
+    fun awardIfNotClaimed(goalType: String, amount: Long){
+        val docId = "nut_${todayKey}_$goalType"
+        val creditDocRef = credits.document(docId)
+
+        creditDocRef.get().addOnSuccessListener { snapshot ->
+            if (!snapshot.exists()) {
+                val now = System.currentTimeMillis()
+                val batch = db.batch()
+                val creditEntry = mapOf(
+                    "amt" to amount,
+                    "id" to docId,
+                    "ref" to "${todayKey}_$goalType",
+                    "src" to "nut",
+                    "ts" to now
+                )
+                batch.set(creditDocRef, creditEntry)
+                val lockUpdate = mapOf(
+                    "bank" to FieldValue.increment(amount),
+                    "ts" to now
+                )
+                batch.set(lockCfgRef, lockUpdate, SetOptions.merge())
+                batch.commit()
+            }
+        }
+    }
+    // For Protein Goals
+    if (targetProtein in 1..todayProtein) {
+        awardIfNotClaimed("protein", 10L)
+    }
+    // For Calorie Goals
+    val minCal = (targetCalories * 0.9).toInt()
+    val maxCal = (targetCalories * 1.1).toInt()
+    if (targetCalories > 0 && todayCalories in minCal..maxCal) {
+        awardIfNotClaimed("calories", 10L)
     }
 }
