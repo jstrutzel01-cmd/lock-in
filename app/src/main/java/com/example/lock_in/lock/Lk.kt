@@ -23,8 +23,8 @@ object Lk {
     fun on(v: Boolean) { doc()?.set(mapOf("on" to v, "ts" to System.currentTimeMillis()), SetOptions.merge()) }
     fun apps(l: List<String>) { doc()?.set(mapOf("apps" to l, "ts" to System.currentTimeMillis()), SetOptions.merge()) }
 
-    // Takes 1 minute out of time bank
-    fun spend(p: String) { bank and logs it in credits
+    // Takes 1 minute out of time bank and logs it in credits
+    fun spend(p: String) {
         val u = usr() ?: return
         val now = System.currentTimeMillis()
         val cr = u.collection(Db.CRED).document()
