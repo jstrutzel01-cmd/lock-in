@@ -1,6 +1,8 @@
 package com.example.lock_in.lock
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -20,11 +22,12 @@ fun Lck(tst: () -> Unit) {
         while (true) { ua = Usg.has(c); ov = Usg.ovl(c); delay(1000) }
     }
     var cfg by remember { mutableStateOf(LCfg()) }
+    var pk by remember { mutableStateOf(false) }
     DisposableEffect(Unit) {
         val l = Lk.lsn { cfg = it }
         onDispose { l?.remove() }
     }
-    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Screen Time", style = MaterialTheme.typography.headlineSmall)
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp)) {
@@ -40,7 +43,10 @@ fun Lck(tst: () -> Unit) {
         }
 
         Text("Blocked apps", style=MaterialTheme.typography.titleMedium)
-        Text("No apps picked yet.")
+        if (cfg.apps.isEmpty()) Text("No apps picked yet.")
+        cfg.apps.forEach { AppRow(it) }
+        Button({ pk = true }, Modifier.fillMaxWidth()) { Text("Choose apps") }
         OutlinedButton(tst, Modifier.fillMaxWidth()) { Text("Screen time API test") }
     }
+    if (pk) Pick(cfg.apps) { pk = false }
 }
