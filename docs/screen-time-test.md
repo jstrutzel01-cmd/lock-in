@@ -8,17 +8,18 @@ Week of Sep 17. Goal: make sure Android lets us see which app is open, because t
 2. **Display over other apps** (`SYSTEM_ALERT_WINDOW`) lets us put the lock screen on top of a blocked app. Android 10+ blocks starting activities from the background without it.
 3. Later (Nov 5) a foreground service checks the top app about once a second. If it's on the blocked list and `bank` is 0, it shows the lock screen.
 
-Both permissions have to be turned on by the user in Settings; the app can't ask with a normal popup. The test screen has buttons that open the correct settings page.
+Both permissions have to be turned on by the user in Settings; the app can't ask with a normal popup. The **Lock** tab has **Grant** buttons that open the correct settings page.
 
 ## How to run it
 
-1. Run the app on a real phone (emulators work but don't have much usage history).
-2. Sign in, finish onboarding, go to the **Lock** tab, tap **Screen time API test**.
-3. Tap **Grant** for both permissions and turn Lock-In on in each settings page.
-4. Open another app (YouTube, Instagram, etc.) for a few seconds, then come back.
-5. That app should show up under **Recent apps** with the time you opened it, and **Today** should list your usage for the day.
+The original test screen (a **Screen time API test** button on the Lock tab) was removed once the real lock was built, since the lock uses the same API calls. It's still in the git history (`lock/UsgT.kt`). To check the API now:
 
-Code: `lock/Usg.kt` (API calls) and `lock/UsgT.kt` (the screen).
+1. Run the app, sign in, and go to the **Lock** tab.
+2. Tap **Grant** for usage access and display over other apps, and turn Lock-In on in each settings page.
+3. Pick an app under **Choose apps**, turn **Locking** on, and make sure the earned time is 0.
+4. Open that app. The lock screen should appear within about a second, which means the app in the foreground was detected.
+
+Code: `lock/Usg.kt` (API calls) and `lock/LkSvc.kt` (the service that uses them).
 
 ## Results
 
