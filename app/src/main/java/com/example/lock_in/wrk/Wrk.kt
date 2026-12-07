@@ -25,8 +25,10 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.lock_in.data.ExSt
+import com.example.lock_in.data.LCfg
 import com.example.lock_in.data.Rtn
 import com.example.lock_in.data.Wkt
+import com.example.lock_in.lock.Lk
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -266,6 +268,12 @@ private fun Ses(rt: Rtn, vm: WkVm, bk: () -> Unit) {
     var end by remember { mutableStateOf(false) }
     var won by remember { mutableStateOf<Int?>(null) }
     LaunchedEffect(Unit) { while (true) { delay(1000); now = System.currentTimeMillis() } }
+    // Minutes per set from the user's reward settings on the Lock tab
+    var pm by remember { mutableStateOf(LCfg().wkm) }
+    DisposableEffect(Unit) {
+        val l = Lk.lsn { pm = it.wkm }
+        onDispose { l?.remove() }
+    }
     val dn = ens.sumOf { en -> en.ss.count { it.dn } }
     val tot = ens.sumOf { it.ss.size }
     BackHandler { if (dn == 0) bk() else qt = true }
@@ -277,7 +285,7 @@ private fun Ses(rt: Rtn, vm: WkVm, bk: () -> Unit) {
             if (ok.isEmpty()) null
             else en.ex.copy(sets = ok.size, reps = ok.maxOf { it.rp.toIntOrNull() ?: 0 }, wt = ok.maxOf { it.wt.toDoubleOrNull() ?: 0.0 })
         }
-        val ea = ern(dn)
+        val ea = ern(dn, pm)
         vm.fin(Wkt(rid = rt.id, nm = rt.nm, day = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date(ts)),
             min = ((ts - beg) / 60000).toInt().coerceAtLeast(1), ex = ex, earn = ea, ts = ts))
         won = ea
@@ -287,7 +295,7 @@ private fun Ses(rt: Rtn, vm: WkVm, bk: () -> Unit) {
       Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
           Column(Modifier.weight(1f)) {
               Text(rt.nm, style = MaterialTheme.typography.headlineSmall, maxLines = 1)
-              Text("$dn of $tot sets  |  +${ern(dn)} min screen time", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
+              Text("$dn of $tot sets  |  +${ern(dn, pm)} min screen time", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
           }
           Text(tm(now - beg), style = MaterialTheme.typography.titleLarge)
       }
@@ -329,7 +337,7 @@ private fun Ses(rt: Rtn, vm: WkVm, bk: () -> Unit) {
 
     if (qt) AlertDialog(onDismissRequest = { qt = false },
         title = { Text("Quit workout?") },
-        text = { Text("You did $dn of $tot sets. Save them and earn ${ern(dn)} min, or quit without saving.") },
+        text = { Text("You did $dn of $tot sets. Save them and earn ${ern(dn, pm)} min, or quit without saving.") },
         confirmButton = {
             Row {
                 TextButton({ qt = false; bk() }) { Text("Don't save", color = MaterialTheme.colorScheme.error) }
@@ -340,7 +348,7 @@ private fun Ses(rt: Rtn, vm: WkVm, bk: () -> Unit) {
 
     if (end) AlertDialog(onDismissRequest = { end = false },
         title = { Text("Finish early?") },
-        text = { Text("You did $dn of $tot sets. You'll earn ${ern(dn)} min of screen time.") },
+        text = { Text("You did $dn of $tot sets. You'll earn ${ern(dn, pm)} min of screen time.") },
         confirmButton = { TextButton({ end = false; sav() }) { Text("Save & finish") } },
         dismissButton = { TextButton({ end = false }) { Text("Keep going") } })
 

@@ -58,6 +58,7 @@ fun pre(gp: String, ls: List<Xe>, mx: Int = 6): Rtn {
   return Rtn(nm = "$gp day", grp = gp, pre = true, ex = pk.map { ExSt(it.id.toString(), it.nm, st, rp, 0.0) })
 }
 
-fun ern(ds: Int) = (ds*2).coerceIn(0, 60)
+// pm = minutes per set from the user's reward settings
+fun ern(ds: Int, pm: Int = 2) = (ds*pm).coerceIn(0, 60)
 
 fun fw(dd: Double) = if (dd % 1.0 == 0.0) dd.toLong().toString() else String.format(Locale.US, "%.1f", dd)

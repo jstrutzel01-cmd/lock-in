@@ -610,13 +610,16 @@ fun awardNutCredits(
     val credits = userRef.collection("credits")
     val lockCfgRef = userRef.collection("lock").document("cfg")
 
-    fun awardIfNotClaimed(goalType: String, amount: Long){
+    fun awardIfNotClaimed(goalType: String){
         val docId = "nut_${todayKey}_$goalType"
         val creditDocRef = credits.document(docId)
 
         // Transaction so the check and the award happen together and can't run twice
         db.runTransaction { t ->
             if (t.get(creditDocRef).exists()) return@runTransaction
+            // Minutes per goal from the user's reward settings on the Lock tab, 0 means no reward
+            val amount = t.get(lockCfgRef).getLong("nutm") ?: 10L
+            if (amount <= 0) return@runTransaction
             val now = System.currentTimeMillis()
             val creditEntry = mapOf(
                 "amt" to amount,
@@ -635,12 +638,12 @@ fun awardNutCredits(
     }
     // For Protein Goals
     if (targetProtein in 1..todayProtein) {
-        awardIfNotClaimed("protein", 10L)
+        awardIfNotClaimed("protein")
     }
     // For Calorie Goals
     val minCal = (targetCalories * 0.9).toInt()
     val maxCal = (targetCalories * 1.1).toInt()
     if (targetCalories > 0 && todayCalories in minCal..maxCal) {
-        awardIfNotClaimed("calories", 10L)
+        awardIfNotClaimed("calories")
     }
 }
