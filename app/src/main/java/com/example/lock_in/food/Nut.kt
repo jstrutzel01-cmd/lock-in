@@ -614,25 +614,23 @@ fun awardNutCredits(
         val docId = "nut_${todayKey}_$goalType"
         val creditDocRef = credits.document(docId)
 
-        creditDocRef.get().addOnSuccessListener { snapshot ->
-            if (!snapshot.exists()) {
-                val now = System.currentTimeMillis()
-                val batch = db.batch()
-                val creditEntry = mapOf(
-                    "amt" to amount,
-                    "id" to docId,
-                    "ref" to "${todayKey}_$goalType",
-                    "src" to "nut",
-                    "ts" to now
-                )
-                batch.set(creditDocRef, creditEntry)
-                val lockUpdate = mapOf(
-                    "bank" to FieldValue.increment(amount),
-                    "ts" to now
-                )
-                batch.set(lockCfgRef, lockUpdate, SetOptions.merge())
-                batch.commit()
-            }
+        // Transaction so the check and the award happen together and can't run twice
+        db.runTransaction { t ->
+            if (t.get(creditDocRef).exists()) return@runTransaction
+            val now = System.currentTimeMillis()
+            val creditEntry = mapOf(
+                "amt" to amount,
+                "id" to docId,
+                "ref" to "${todayKey}_$goalType",
+                "src" to "nut",
+                "ts" to now
+            )
+            t.set(creditDocRef, creditEntry)
+            val lockUpdate = mapOf(
+                "bank" to FieldValue.increment(amount),
+                "ts" to now
+            )
+            t.set(lockCfgRef, lockUpdate, SetOptions.merge())
         }
     }
     // For Protein Goals
