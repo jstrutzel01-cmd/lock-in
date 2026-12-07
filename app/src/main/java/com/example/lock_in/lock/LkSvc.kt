@@ -9,6 +9,7 @@ import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import com.example.lock_in.MainActivity
 import com.example.lock_in.data.LCfg
@@ -20,6 +21,7 @@ class LkSvc : Service() {
     private var cfg = LCfg()
     private var l: ListenerRegistration? = null
     private var cur: String? = null
+    private var sec = 0
     private val h = Handler(Looper.getMainLooper())
     private val tick = object : Runnable { override fun run() { chk(); h.postDelayed(this, 1000) } }
 
@@ -47,8 +49,15 @@ class LkSvc : Service() {
         // Most recent app opened in the last few seconds, otherwise keep the last one we saw
         Usg.rec(this, 5000).firstOrNull()?.let { cur = it.first }
         val p = cur ?: return
-        if (cfg.on && cfg.bank <= 0 && p in cfg.apps)
+        // Screen off shouldnt count as using the app
+        if (!getSystemService(PowerManager::class.java).isInteractive) return
+        if (!cfg.on || p !in cfg.apps) return
+        if (cfg.bank <= 0) {
             startActivity(Intent(this, LkAct::class.java).putExtra("p", p).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            return
+        }
+        // Every 60 seconds in a blocked app costs 1 minute
+        if (++sec >= 60) { sec = 0; Lk.spend(p) }
     }
 
     override fun onDestroy() { h.removeCallbacks(tick); l?.remove(); super.onDestroy() }
