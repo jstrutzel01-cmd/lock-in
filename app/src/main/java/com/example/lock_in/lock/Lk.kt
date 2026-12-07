@@ -1,5 +1,8 @@
 package com.example.lock_in.lock
 
+import android.content.Context
+import android.content.Intent
+import androidx.core.content.ContextCompat
 import com.example.lock_in.data.Cred
 import com.example.lock_in.data.Db
 import com.example.lock_in.data.LCfg
@@ -13,6 +16,14 @@ import com.google.firebase.firestore.SetOptions
 object Lk {
     private fun usr() = FirebaseAuth.getInstance().currentUser?.uid?.let { FirebaseFirestore.getInstance().collection(Db.USR).document(it) }
     private fun doc() = usr()?.collection(Db.LOCK)?.document("cfg")
+
+    // Starts the lock service if locking is on and permissions are granted (used when the app opens)
+    fun start(c: Context) {
+        if (!Usg.has(c) || !Usg.ovl(c)) return
+        doc()?.get()?.addOnSuccessListener {
+            if (it.getBoolean("on") == true) ContextCompat.startForegroundService(c, Intent(c, LkSvc::class.java))
+        }
+    }
 
     // Calls cb with the current settings and again whenever they change
     fun lsn(cb: (LCfg) -> Unit): ListenerRegistration? = doc()?.addSnapshotListener { s, _ ->

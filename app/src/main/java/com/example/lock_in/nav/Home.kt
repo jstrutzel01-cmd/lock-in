@@ -3,14 +3,17 @@ package com.example.lock_in.nav
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.*
 import com.example.lock_in.food.Nut
 import com.example.lock_in.lock.Lck
+import com.example.lock_in.lock.Lk
 import com.example.lock_in.lock.UsgT
 import com.example.lock_in.wrk.Wrk
 
@@ -23,6 +26,8 @@ fun Home(out: () -> Unit, edit: () -> Unit) {
     val nc = rememberNavController()
     val be by nc.currentBackStackEntryAsState()
     val cur = be?.destination?.route
+    val c = LocalContext.current
+    LaunchedEffect(Unit) { Lk.start(c.applicationContext) }
 
 
     Scaffold(topBar = {
