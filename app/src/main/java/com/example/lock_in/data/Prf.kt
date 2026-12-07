@@ -2,12 +2,26 @@ package com.example.lock_in.data
 
 import android.content.Context
 import androidx.core.content.edit
+import com.google.firebase.firestore.FirebaseFirestore
 
 object Prf {
     private const val F = "lockin_profile"
     private fun sp(c: Context) = c.getSharedPreferences(F, Context.MODE_PRIVATE)
+    private fun doc(id: String) = FirebaseFirestore.getInstance().collection(Db.USR).document(id)
 
-    fun sv(c: Context, u: Usr) = sp(c).edit {
+    // Saves on the phone and in Firestore
+    fun sv(c: Context, u: Usr) { loc(c, u); doc(u.uid).set(u) }
+
+    // Copies the Firestore profile to this phone if it isn't here yet (e.g. signing in on a new device)
+    fun pull(c: Context, id: String, cb: () -> Unit) {
+        if (ok(c, id)) return cb()
+        doc(id).get().addOnCompleteListener { t ->
+            if (t.isSuccessful) t.result.toObject(Usr::class.java)?.let { loc(c, it) }
+            cb()
+        }
+    }
+
+    private fun loc(c: Context, u: Usr) = sp(c).edit {
         putString("uid", u.uid); putString("nm", u.nm); putString("em",u.em)
         putInt("age", u.age); putString("sex", u.sex)
         putFloat("ht", u.ht.toFloat())

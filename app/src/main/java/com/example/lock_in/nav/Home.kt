@@ -19,7 +19,7 @@ private val TABS = listOf(Tab(Rt.FOOD, "Nutrition", "🍎"), Tab(Rt.WRK, "Workou
     Tab(Rt.LOCK, "Lock", "🔒"))
 
 @Composable
-fun Home(out: () -> Unit) {
+fun Home(out: () -> Unit, edit: () -> Unit) {
     val nc = rememberNavController()
     val be by nc.currentBackStackEntryAsState()
     val cur = be?.destination?.route
@@ -28,6 +28,7 @@ fun Home(out: () -> Unit) {
     Scaffold(topBar = {
         Row(Modifier.fillMaxWidth().statusBarsPadding().padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Lock-In", Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+            TextButton(edit) { Text("My stats") }
             TextButton(out) { Text("Sign out") }
         }
     }, bottomBar = {

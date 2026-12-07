@@ -12,7 +12,7 @@ import com.example.lock_in.onb.Onb
 
 object Rt {
     const val AUTH = "auth"; const val ONB = "onb"
-    const val MAIN = "main"
+    const val MAIN = "main"; const val EDIT = "edit"
 
     const val FOOD = "food"
     const val WRK="wrk"
@@ -38,10 +38,11 @@ fun Nav() {
     val out = { Au.out(); nc.go(Rt.AUTH) }
 
     NavHost(nc, s0) {
-        composable(Rt.AUTH) { Lgn { nc.go(st(c)) } }
+        composable(Rt.AUTH) { Lgn { val u = Au.cur(); if (u != null) Prf.pull(c, u.uid) { nc.go(st(c)) } } }
         composable(Rt.ONB) {
             Onb(done = { nc.go(Rt.MAIN) }, out = out)
         }
-        composable(Rt.MAIN){ Home(out) }
+        composable(Rt.MAIN){ Home(out) { nc.navigate(Rt.EDIT) } }
+        composable(Rt.EDIT) { Onb(done = { nc.popBackStack() }, out = out) }
     }
 }

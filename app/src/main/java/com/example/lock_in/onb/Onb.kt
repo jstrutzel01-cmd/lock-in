@@ -23,16 +23,19 @@ import com.example.lock_in.data.Usr
 fun Onb(done: () -> Unit, out: () -> Unit) {
     val c = LocalContext.current
     val fu = Au.cur()
-    var nm by rememberSaveable { mutableStateOf(fu?.displayName ?: "") }
-    var age by rememberSaveable { mutableStateOf("") }
-    var male by rememberSaveable { mutableStateOf(true) }
+    // Saved stats, if editing
+    val u0 = remember { Prf.ld(c)?.takeIf { it.uid == fu?.uid } }
+    val hin = (u0?.ht ?: 0.0) / 2.54
+    var nm by rememberSaveable { mutableStateOf(u0?.nm ?: fu?.displayName ?: "") }
+    var age by rememberSaveable { mutableStateOf(u0?.age?.toString() ?: "") }
+    var male by rememberSaveable { mutableStateOf(u0?.sex != "F") }
     var imp by rememberSaveable { mutableStateOf(true) }
-    var ft by rememberSaveable { mutableStateOf("") }
-    var inch by rememberSaveable { mutableStateOf("") }
+    var ft by rememberSaveable { mutableStateOf(if (u0 != null) (hin / 12).toInt().toString() else "") }
+    var inch by rememberSaveable { mutableStateOf(if (u0 != null) (Math.round(hin % 12 * 10) / 10.0).toString() else "") }
     var cmS by rememberSaveable { mutableStateOf("") }
-    var wtS by rememberSaveable { mutableStateOf("") }
-    var act by rememberSaveable { mutableStateOf(Act.MOD) }
-    var goal by rememberSaveable { mutableStateOf(Goal.KEEP) }
+    var wtS by rememberSaveable { mutableStateOf(if (u0 != null) (Math.round(u0.wt / Calc.lbKg(1.0) * 10) / 10.0).toString() else "") }
+    var act by rememberSaveable { mutableStateOf(u0?.let { Act.valueOf(it.act) } ?: Act.MOD) }
+    var goal by rememberSaveable { mutableStateOf(u0?.let { Goal.valueOf(it.goal) } ?: Goal.KEEP) }
 
     val a = age.toIntOrNull()
     val cm = if (imp) ft.toDoubleOrNull()?.let { Calc.ftCm(it, inch.toDoubleOrNull() ?: 0.0) } else cmS.toDoubleOrNull()
@@ -40,7 +43,7 @@ fun Onb(done: () -> Unit, out: () -> Unit) {
     val t = if (nm.isNotBlank() && Calc.ok(a, kg, cm)) Calc.tgt(male, kg!!, cm!!, a!!, act, goal) else null
 
     Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("Let's set you up", style = MaterialTheme.typography.headlineMedium)
+        Text(if (u0 != null) "Edit your stats" else "Let's set you up", style = MaterialTheme.typography.headlineMedium)
         Text("We use this to work out your daily calories and macros.")
 
         OutlinedTextField(nm, { nm = it }, Modifier.fillMaxWidth(), label = { Text("Name") }, singleLine = true)
@@ -81,7 +84,7 @@ fun Onb(done: () -> Unit, out: () -> Unit) {
                 t.kcal, t.pro, t.carb, t.fat, true, System.currentTimeMillis()))
             done()
         }, modifier = Modifier.fillMaxWidth(), enabled = t != null) { Text("Save and continue") }
-        TextButton(out, Modifier.align(Alignment.CenterHorizontally)) { Text("Not you? Sign out") }
+        if (u0 == null) TextButton(out, Modifier.align(Alignment.CenterHorizontally)) { Text("Not you? Sign out") }
         Spacer(Modifier.height(12.dp))
     }
 }
