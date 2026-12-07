@@ -10,6 +10,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.example.lock_in.data.LCfg
@@ -56,6 +57,10 @@ fun Lck() {
         if (cfg.apps.isEmpty()) Text("No apps picked yet.")
         cfg.apps.forEach { AppRow(it) }
         Button({ pk = true }, Modifier.fillMaxWidth()) { Text("Choose apps") }
+
+        Text("Rewards", style = MaterialTheme.typography.titleMedium)
+        Stp("Minutes per workout set", cfg.wkm, 1..10, 1) { Lk.rew("wkm", it) }
+        Stp("Minutes per nutrition goal", cfg.nutm, 0..60, 5) { Lk.rew("nutm", it) }
     }
     if (pk) Pick(cfg.apps) { pk = false }
 }
@@ -69,6 +74,17 @@ fun Prm(nm: String, ok: Boolean, fix: () -> Unit) {
                 color = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
         }
         if (!ok) Button(fix) { Text("Grant") }
+    }
+}
+
+// Label with - and + buttons, keeps v inside r
+@Composable
+private fun Stp(nm: String, v: Int, r: IntRange, st: Int, set: (Int) -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(nm, Modifier.weight(1f))
+        OutlinedButton({ set((v - st).coerceIn(r)) }, enabled = v > r.first) { Text("−") }
+        Text("$v", Modifier.width(40.dp), textAlign = TextAlign.Center, style = MaterialTheme.typography.titleMedium)
+        OutlinedButton({ set((v + st).coerceIn(r)) }, enabled = v < r.last) { Text("+") }
     }
 }
 

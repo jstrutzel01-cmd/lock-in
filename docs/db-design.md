@@ -102,8 +102,8 @@ Preset routines are not stored. They are built on the phone from the free wger e
 | on | bool | locking enabled |
 | apps | list of string | package names to block |
 | bank | int | minutes available right now |
-| wkm | int | minutes earned per completed workout |
-| nutm | int | minutes earned for hitting the daily nutrition goal |
+| wkm | int | minutes earned per completed workout set, set by the user on the Lock tab (default 2, max 60 per workout) |
+| nutm | int | minutes earned for each daily nutrition goal (protein, calories), set by the user on the Lock tab (default 10) |
 | ts | long | last updated |
 
 ## credits

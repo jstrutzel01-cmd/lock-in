@@ -33,6 +33,8 @@ object Lk {
     // Merge so only this field changes and bank is left alone
     fun on(v: Boolean) { doc()?.set(mapOf("on" to v, "ts" to System.currentTimeMillis()), SetOptions.merge()) }
     fun apps(l: List<String>) { doc()?.set(mapOf("apps" to l, "ts" to System.currentTimeMillis()), SetOptions.merge()) }
+    // Reward settings, f is "wkm" or "nutm"
+    fun rew(f: String, v: Int) { doc()?.set(mapOf(f to v, "ts" to System.currentTimeMillis()), SetOptions.merge()) }
 
     // Takes 1 minute out of time bank and logs it in credits
     fun spend(p: String) {
