@@ -3,15 +3,22 @@ package com.example.lock_in.lock
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.example.lock_in.data.LCfg
+import kotlinx.coroutines.delay
 
 @Composable
 fun Lck(tst: () -> Unit) {
     val c = LocalContext.current
-    val ok = Usg.has(c)&&Usg.ovl(c)
+    var ua by remember { mutableStateOf(false) }
+    var ov by remember { mutableStateOf(false) }
+    // Recheck so theat rows update after coming back from Settings
+    LaunchedEffect(Unit) {
+        while (true) { ua = Usg.has(c); ov = Usg.ovl(c); delay(1000) }
+    }
     var cfg by remember { mutableStateOf(LCfg()) }
     DisposableEffect(Unit) {
         val l = Lk.lsn { cfg = it }
@@ -25,7 +32,12 @@ fun Lck(tst: () -> Unit) {
                 Text(fmt(cfg.bank * 60_000L),style = MaterialTheme.typography.headlineMedium)
             }
         }
-        Text(if (ok) "Permissions ready" else "Lock-In still needs permissions to block apps", color = if(ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
+        Prm("Usage access", ua) { Usg.gUsg(c) }
+        Prm("Display over other apps", ov) { Usg.gOvl(c) }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text("Locking", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+            Switch(cfg.on, { Lk.on(it) }, enabled = ua && ov)
+        }
 
         Text("Blocked apps", style=MaterialTheme.typography.titleMedium)
         Text("No apps picked yet.")

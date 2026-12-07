@@ -65,7 +65,7 @@ fun UsgT(bk: () -> Unit) {
 }
 
 @Composable
-private fun Prm(nm: String, ok: Boolean, fix: () -> Unit) {
+fun Prm(nm: String, ok: Boolean, fix: () -> Unit) {
   Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
     Column(Modifier.weight(1f)) {
       Text(nm)
