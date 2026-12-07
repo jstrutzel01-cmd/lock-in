@@ -22,11 +22,13 @@ Code: `lock/Usg.kt` (API calls) and `lock/UsgT.kt` (the screen).
 
 ## Results
 
+Tested on the Android Studio emulator.
+
 | | |
 |---|---|
-| Phone / Android version | |
-| Usage access works | |
-| Overlay permission works | |
-| Recent app shows up after switching | |
-| Today's usage matches Digital Wellbeing | |
-| Notes | |
+| Phone / Android version | Pixel emulator (sdk_gphone16k_x86_64), Android 17 / API 37 |
+| Usage access works | Yes. Grant opens the Usage access page and the app sees it as allowed |
+| Overlay permission works | Yes. The lock screen opens on top of a blocked app (Chrome) |
+| Recent app shows up after switching | Yes. The lock service picks up a newly opened app within about 1 second |
+| Today's usage matches Digital Wellbeing | Not checked. Totals used to count time from before midnight (one app showed 24h at 5 PM), fixed Sep 30 by adding up open/close events since midnight |
+| Notes | The emulator had a second display turned on, which put Lock-In and other apps on different screens. Turn it off when testing. Notifications are off by default on Android 13+, so the lock notification only shows after the user allows it |
