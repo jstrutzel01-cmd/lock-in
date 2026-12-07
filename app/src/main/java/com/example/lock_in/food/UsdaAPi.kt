@@ -7,6 +7,7 @@ import retrofit2.http.Query
 
 data class UsdaNutrient(
     val nutrientName: String?,
+    val unitName: String?,
     val value: Double?
 )
 
@@ -19,7 +20,8 @@ data class UsdaFood(
 ) {
     // Helper properties to instantly extract macros from the nested array
     val calories: Double
-        get() = foodNutrients.find { it.nutrientName == "Energy" }?.value ?: 0.0
+        // Some foods list Energy in kJ first, so only take the one in kcal
+        get() = foodNutrients.find { it.nutrientName?.startsWith("Energy") == true && it.unitName.equals("KCAL", ignoreCase = true) }?.value ?: 0.0
 
     val protein: Double
         get() = foodNutrients.find { it.nutrientName == "Protein" }?.value ?: 0.0
