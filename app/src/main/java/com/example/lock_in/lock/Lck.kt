@@ -16,7 +16,7 @@ import com.example.lock_in.data.LCfg
 import kotlinx.coroutines.delay
 
 @Composable
-fun Lck(tst: () -> Unit) {
+fun Lck() {
     val c = LocalContext.current
     var ua by remember { mutableStateOf(false) }
     var ov by remember { mutableStateOf(false) }
@@ -56,7 +56,23 @@ fun Lck(tst: () -> Unit) {
         if (cfg.apps.isEmpty()) Text("No apps picked yet.")
         cfg.apps.forEach { AppRow(it) }
         Button({ pk = true }, Modifier.fillMaxWidth()) { Text("Choose apps") }
-        OutlinedButton(tst, Modifier.fillMaxWidth()) { Text("Screen time API test") }
     }
     if (pk) Pick(cfg.apps) { pk = false }
+}
+
+@Composable
+fun Prm(nm: String, ok: Boolean, fix: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(nm)
+            Text(if (ok) "Granted" else "Not granted", style = MaterialTheme.typography.bodySmall,
+                color = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
+        }
+        if (!ok) Button(fix) { Text("Grant") }
+    }
+}
+
+fun fmt(ms: Long): String {
+    val m = ms / 60000
+    return if (m >= 60) "${m / 60}h ${m % 60}m" else "${m}m"
 }

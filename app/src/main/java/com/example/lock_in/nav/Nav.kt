@@ -17,7 +17,6 @@ object Rt {
     const val FOOD = "food"
     const val WRK="wrk"
     const val LOCK = "lock"
-    const val USG = "usg"
 }
 
 fun st(c: Context): String {

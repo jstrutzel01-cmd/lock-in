@@ -14,7 +14,6 @@ import androidx.navigation.compose.*
 import com.example.lock_in.food.Nut
 import com.example.lock_in.lock.Lck
 import com.example.lock_in.lock.Lk
-import com.example.lock_in.lock.UsgT
 import com.example.lock_in.wrk.Wrk
 
 private data class Tab(val rt: String, val lbl: String, val ic: String)
@@ -39,7 +38,7 @@ fun Home(out: () -> Unit, edit: () -> Unit) {
     }, bottomBar = {
         NavigationBar {
             for (t in TABS) NavigationBarItem(
-                selected = cur == t.rt || (t.rt == Rt.LOCK && cur == Rt.USG),
+                selected = cur == t.rt,
                 onClick = { nc.navigate(t.rt) { popUpTo(nc.graph.findStartDestination().id) { saveState = true }; launchSingleTop = true; restoreState = true } },
                 icon = { Text(t.ic) }, label = { Text(t.lbl) })
         }
@@ -47,8 +46,7 @@ fun Home(out: () -> Unit, edit: () -> Unit) {
         NavHost(nc, Rt.FOOD, Modifier.padding(p)) {
             composable(Rt.FOOD) { Nut() }
             composable(Rt.WRK) { Wrk() }
-            composable(Rt.LOCK) { Lck { nc.navigate(Rt.USG) } }
-            composable(Rt.USG) { UsgT { nc.popBackStack() } }
+            composable(Rt.LOCK) { Lck() }
         }
     }
 }
