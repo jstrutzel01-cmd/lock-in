@@ -1,5 +1,6 @@
 package com.example.lock_in.lock
 
+import android.content.Intent
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -9,6 +10,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import com.example.lock_in.data.LCfg
 import kotlinx.coroutines.delay
 
@@ -26,6 +28,10 @@ fun Lck(tst: () -> Unit) {
     DisposableEffect(Unit) {
         val l = Lk.lsn { cfg = it }
         onDispose { l?.remove() }
+    }
+    // Also it should restarts the service if the phone stopped it
+    LaunchedEffect(cfg.on, ua, ov) {
+        if (cfg.on && ua && ov) ContextCompat.startForegroundService(c, Intent(c, LkSvc::class.java))
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Screen Time", style = MaterialTheme.typography.headlineSmall)
