@@ -1,5 +1,6 @@
 package com.example.lock_in.lock
 
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -22,6 +23,7 @@ class LkSvc : Service() {
     private var l: ListenerRegistration? = null
     private var cur: String? = null
     private var sec = 0
+    private lateinit var n: Notification
     private val h = Handler(Looper.getMainLooper())
     private val tick = object : Runnable { override fun run() { chk(); h.postDelayed(this, 1000) } }
 
@@ -32,7 +34,7 @@ class LkSvc : Service() {
         if (Build.VERSION.SDK_INT >= 26)
             getSystemService(NotificationManager::class.java).createNotificationChannel(NotificationChannel(CH, "Lock", NotificationManager.IMPORTANCE_LOW))
         val pi = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
-        val n = NotificationCompat.Builder(this, CH).setSmallIcon(android.R.drawable.ic_lock_idle_lock)
+        n = NotificationCompat.Builder(this, CH).setSmallIcon(android.R.drawable.ic_lock_idle_lock)
             .setContentTitle("Lock-In is watching your blocked apps").setContentIntent(pi).setOngoing(true).build()
         if (Build.VERSION.SDK_INT >= 34) startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE) else startForeground(1, n)
 
@@ -43,7 +45,11 @@ class LkSvc : Service() {
         h.post(tick)
     }
 
-    override fun onStartCommand(i: Intent?, f: Int, id: Int) = START_NOT_STICKY
+    // Post the notification again in case notifications were just turned on
+    override fun onStartCommand(i: Intent?, f: Int, id: Int): Int {
+        getSystemService(NotificationManager::class.java).notify(1, n)
+        return START_NOT_STICKY
+    }
 
     private fun chk() {
         // Most recent app opened in the last few seconds, otherwise keep the last one we saw

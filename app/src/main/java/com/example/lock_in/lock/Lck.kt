@@ -1,6 +1,7 @@
 package com.example.lock_in.lock
 
 import android.content.Intent
+import android.os.Build
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -19,9 +20,10 @@ fun Lck(tst: () -> Unit) {
     val c = LocalContext.current
     var ua by remember { mutableStateOf(false) }
     var ov by remember { mutableStateOf(false) }
+    var nt by remember { mutableStateOf(false) }
     // Recheck so theat rows update after coming back from Settings
     LaunchedEffect(Unit) {
-        while (true) { ua = Usg.has(c); ov = Usg.ovl(c); delay(1000) }
+        while (true) { ua = Usg.has(c); ov = Usg.ovl(c); nt = Usg.ntf(c); delay(1000) }
     }
     var cfg by remember { mutableStateOf(LCfg()) }
     var pk by remember { mutableStateOf(false) }
@@ -30,7 +32,7 @@ fun Lck(tst: () -> Unit) {
         onDispose { l?.remove() }
     }
     // Also it should restarts the service if the phone stopped it
-    LaunchedEffect(cfg.on, ua, ov) {
+    LaunchedEffect(cfg.on, ua, ov, nt) {
         if (cfg.on && ua && ov) ContextCompat.startForegroundService(c, Intent(c, LkSvc::class.java))
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -43,6 +45,8 @@ fun Lck(tst: () -> Unit) {
         }
         Prm("Usage access", ua) { Usg.gUsg(c) }
         Prm("Display over other apps", ov) { Usg.gOvl(c) }
+        // Only Android 13+ asks for this. Locking works without it, the notification is just hidden
+        if (Build.VERSION.SDK_INT >= 33) Prm("Notifications", nt) { Usg.gNtf(c) }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text("Locking", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
             Switch(cfg.on, { Lk.on(it) }, enabled = ua && ov)

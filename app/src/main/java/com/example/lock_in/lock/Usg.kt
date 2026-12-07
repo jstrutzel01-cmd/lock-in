@@ -10,6 +10,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Process
 import android.provider.Settings
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.net.toUri
 import java.util.Calendar
 
@@ -25,11 +26,13 @@ object Usg {
         return m==AppOpsManager.MODE_ALLOWED
     }
     fun ovl(c: Context) = Settings.canDrawOverlays(c)
+    fun ntf(c: Context) = NotificationManagerCompat.from(c).areNotificationsEnabled()
 
     fun gUsg(c: Context) = c.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     fun gOvl(c: Context) {
         c.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, "package:${c.packageName}".toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
+    fun gNtf(c: Context) = c.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, c.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 
     private fun sm(c: Context) = c.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
 
