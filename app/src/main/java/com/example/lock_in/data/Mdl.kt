@@ -43,7 +43,6 @@ data class Wkt(
   val earn: Int = 0, val ts: Long = 0
 )
 
-// wkm = minutes per completed workout set, nutm = minutes per nutrition goal (both set by the user)
 data class LCfg(val on: Boolean = false, val apps: List<String> = listOf(), val bank: Int = 0, val wkm: Int = 2, val nutm: Int = 10, val ts: Long = 0)
 
 

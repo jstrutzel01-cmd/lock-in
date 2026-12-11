@@ -18,7 +18,6 @@ import androidx.core.graphics.drawable.toBitmap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-// Apps in the app drawer, minus Lock-In, as (package, name) sorted by name
 private fun apps(c: Context) = c.packageManager
     .queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
     .map { it.activityInfo.packageName }.distinct().filter { it != c.packageName }

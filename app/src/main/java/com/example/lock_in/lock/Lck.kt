@@ -22,7 +22,7 @@ fun Lck() {
     var ua by remember { mutableStateOf(false) }
     var ov by remember { mutableStateOf(false) }
     var nt by remember { mutableStateOf(false) }
-    // Recheck so theat rows update after coming back from Settings
+    //Recheck so theat rows update after coming back from Settings
     LaunchedEffect(Unit) {
         while (true) { ua = Usg.has(c); ov = Usg.ovl(c); nt = Usg.ntf(c); delay(1000) }
     }
@@ -44,9 +44,8 @@ fun Lck() {
                 Text(fmt(cfg.bank * 60_000L),style = MaterialTheme.typography.headlineMedium)
             }
         }
-        Prm("Usage access", ua) { Usg.gUsg(c) }
+        Prm("Usage access", ua)  { Usg.gUsg(c) }
         Prm("Display over other apps", ov) { Usg.gOvl(c) }
-        // Only Android 13+ asks for this. Locking works without it, the notification is just hidden
         if (Build.VERSION.SDK_INT >= 33) Prm("Notifications", nt) { Usg.gNtf(c) }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text("Locking", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
@@ -77,7 +76,6 @@ fun Prm(nm: String, ok: Boolean, fix: () -> Unit) {
     }
 }
 
-// Label with - and + buttons, keeps v inside r
 @Composable
 private fun Stp(nm: String, v: Int, r: IntRange, st: Int, set: (Int) -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

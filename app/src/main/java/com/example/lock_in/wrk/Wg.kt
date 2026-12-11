@@ -24,9 +24,9 @@ data class Im(@SerializedName("image") val url: String?)
 data class ExI(
     @SerializedName("id") val id: Int?,
     @SerializedName("category") val cat: Cat?,
-    @SerializedName("equipment")   val eq: List<Eq>?,
+    @SerializedName("equipment")val eq: List<Eq>?,
     @SerializedName("images") val img: List<Im>?,
-    @SerializedName("translations") val trs: List<Tr>?)
+    @SerializedName("translations")val trs: List<Tr>?)
 
 data class Xe(val id: Int, val nm: String, val gp: String, val eq: String, val hi: Boolean)
 
@@ -58,7 +58,7 @@ fun pre(gp: String, ls: List<Xe>, mx: Int = 6): Rtn {
   return Rtn(nm = "$gp day", grp = gp, pre = true, ex = pk.map { ExSt(it.id.toString(), it.nm, st, rp, 0.0) })
 }
 
-// pm = minutes per set from the user's reward settings
+//pm = minutes per set from the user's reward settings
 fun ern(ds: Int, pm: Int = 2) = (ds*pm).coerceIn(0, 60)
 
 fun fw(dd: Double) = if (dd % 1.0 == 0.0) dd.toLong().toString() else String.format(Locale.US, "%.1f", dd)

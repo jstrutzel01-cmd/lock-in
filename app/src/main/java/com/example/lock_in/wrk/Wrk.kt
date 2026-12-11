@@ -53,7 +53,6 @@ fun Wrk(vm: WkVm = viewModel()) {
         is Sc.Go ->  Ses(cu.rt, vm) { sc = Sc.Ls }
     }
 }
-
 @Composable
 private fun Lst(vm: WkVm, pr: (Cat) -> Unit, bd: (Rtn?) -> Unit, go: (Rtn) -> Unit) {
     val cts by vm.cts.collectAsState()
@@ -62,7 +61,6 @@ private fun Lst(vm: WkVm, pr: (Cat) -> Unit, bd: (Rtn?) -> Unit, go: (Rtn) -> Un
     val ld by vm.ld.collectAsState()
     val err by vm.err.collectAsState()
     var del by remember { mutableStateOf<Rtn?>(null) }
-
     LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -105,7 +103,6 @@ private fun Lst(vm: WkVm, pr: (Cat) -> Unit, bd: (Rtn?) -> Unit, go: (Rtn) -> Un
             title = { Text("Delete routine?") }, text = { Text(rt.nm) })
     }
 }
-
 @Composable
 private fun Sec(tx: String) = Text(tx, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.titleMedium)
 
@@ -123,7 +120,6 @@ private fun RCd(rt: Rtn, go: () -> Unit, ed: () -> Unit, dl: () -> Unit) {
     }
   }
 }
-
 @Composable
 private fun HCd(wk: Wkt) {
     val ss = wk.ex.sumOf { it.sets }
@@ -268,7 +264,6 @@ private fun Ses(rt: Rtn, vm: WkVm, bk: () -> Unit) {
     var end by remember { mutableStateOf(false) }
     var won by remember { mutableStateOf<Int?>(null) }
     LaunchedEffect(Unit) { while (true) { delay(1000); now = System.currentTimeMillis() } }
-    // Minutes per set from the user's reward settings on the Lock tab
     var pm by remember { mutableStateOf(LCfg().wkm) }
     DisposableEffect(Unit) {
         val l = Lk.lsn { pm = it.wkm }

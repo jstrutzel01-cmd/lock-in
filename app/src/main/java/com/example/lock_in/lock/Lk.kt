@@ -12,12 +12,10 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.SetOptions
 
-// users/{uid}/lock/cfg. Workouts and meals add to bank here too
 object Lk {
     private fun usr() = FirebaseAuth.getInstance().currentUser?.uid?.let { FirebaseFirestore.getInstance().collection(Db.USR).document(it) }
     private fun doc() = usr()?.collection(Db.LOCK)?.document("cfg")
 
-    // Starts the lock service if locking is on and permissions are granted (used when the app opens)
     fun start(c: Context) {
         if (!Usg.has(c) || !Usg.ovl(c)) return
         doc()?.get()?.addOnSuccessListener {
@@ -25,18 +23,14 @@ object Lk {
         }
     }
 
-    // Calls cb with the current settings and again whenever they change
     fun lsn(cb: (LCfg) -> Unit): ListenerRegistration? = doc()?.addSnapshotListener { s, _ ->
         cb(s?.toObject(LCfg::class.java) ?: LCfg())
     }
 
-    // Merge so only this field changes and bank is left alone
     fun on(v: Boolean) { doc()?.set(mapOf("on" to v, "ts" to System.currentTimeMillis()), SetOptions.merge()) }
     fun apps(l: List<String>) { doc()?.set(mapOf("apps" to l, "ts" to System.currentTimeMillis()), SetOptions.merge()) }
-    // Reward settings, f is "wkm" or "nutm"
     fun rew(f: String, v: Int) { doc()?.set(mapOf(f to v, "ts" to System.currentTimeMillis()), SetOptions.merge()) }
 
-    // Takes 1 minute out of time bank and logs it in credits
     fun spend(p: String) {
         val u = usr() ?: return
         val now = System.currentTimeMillis()

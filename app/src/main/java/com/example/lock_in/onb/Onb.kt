@@ -23,7 +23,6 @@ import com.example.lock_in.data.Usr
 fun Onb(done: () -> Unit, out: () -> Unit) {
     val c = LocalContext.current
     val fu = Au.cur()
-    // Saved stats, if editing
     val u0 = remember { Prf.ld(c)?.takeIf { it.uid == fu?.uid } }
     val hin = (u0?.ht ?: 0.0) / 2.54
     var nm by rememberSaveable { mutableStateOf(u0?.nm ?: fu?.displayName ?: "") }
@@ -48,7 +47,6 @@ fun Onb(done: () -> Unit, out: () -> Unit) {
 
         OutlinedTextField(nm, { nm = it }, Modifier.fillMaxWidth(), label = { Text("Name") }, singleLine = true)
         Num(age, { age = it.filter(Char::isDigit).take(3) }, "Age", Modifier.fillMaxWidth(), false)
-
         Hdr("Sex")
         Row { Opt("Male", male, Modifier.weight(1f)) { male = true }; Opt("Female", !male, Modifier.weight(1f)) { male = false } }
 
@@ -88,7 +86,6 @@ fun Onb(done: () -> Unit, out: () -> Unit) {
         Spacer(Modifier.height(12.dp))
     }
 }
-
 @Composable
 private fun Hdr(s: String) = Text(s, Modifier.padding(top = 6.dp), style = MaterialTheme.typography.titleMedium)
 
@@ -97,7 +94,6 @@ private fun Num(v: String, set: (String) -> Unit, lbl: String, md: Modifier = Mo
     OutlinedTextField(v, { s -> if (s.count { it == '.' } <= 1) set(s.filter { it.isDigit() || (dec && it == '.') }.take(6)) }, md,
         label = { Text(lbl) }, singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = if (dec) KeyboardType.Decimal else KeyboardType.Number))
-
 @Composable
 private fun Opt(txt: String, sel: Boolean, md: Modifier = Modifier, sub: String? = null, pk: () -> Unit) {
     Row(md.selectable(sel, onClick = pk, role = Role.RadioButton).padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -108,7 +104,6 @@ private fun Opt(txt: String, sel: Boolean, md: Modifier = Modifier, sub: String?
         }
     }
 }
-
 @Composable
 private fun TCrd(t: Tgt) {
   Card(Modifier.fillMaxWidth()) {
@@ -122,7 +117,6 @@ private fun TCrd(t: Tgt) {
     }
   }
 }
-
 @Composable
 private fun Mac(nm: String, g: Int) = Column(horizontalAlignment = Alignment.CenterHorizontally) {
     Text("${g}g", style = MaterialTheme.typography.titleLarge)

@@ -9,10 +9,8 @@ object Prf {
     private fun sp(c: Context) = c.getSharedPreferences(F, Context.MODE_PRIVATE)
     private fun doc(id: String) = FirebaseFirestore.getInstance().collection(Db.USR).document(id)
 
-    // Saves on the phone and in Firestore
     fun sv(c: Context, u: Usr) { loc(c, u); doc(u.uid).set(u) }
 
-    // Copies the Firestore profile to this phone if it isn't here yet (e.g. signing in on a new device)
     fun pull(c: Context, id: String, cb: () -> Unit) {
         if (ok(c, id)) return cb()
         doc(id).get().addOnCompleteListener { t ->
